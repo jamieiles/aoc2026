@@ -1,5 +1,6 @@
 from pathlib import Path
 from functools import cache
+from typing import Self
 
 
 class Point:
@@ -78,14 +79,15 @@ all_directions = [Direction.UP, Direction.RIGHT,
 class Grid:
     def __init__(self, filename: Path | None = None, celltype=str,
                  lines: list | None = None,
+                 rows: list | None = None,
                  strip: bool = True):
         if filename and not lines:
             with open(filename) as f:
                 lines = f.readlines()
-        assert lines is not None
+        assert lines is not None or rows is not None
 
-        self.grid = [[celltype(p) for p in (line.strip() if strip else line.rstrip('\n'))]
-                     for line in lines]
+        self.grid = rows if rows else [[celltype(p) for p in (line.strip() if strip else line.rstrip('\n'))]
+                                       for line in lines]
         self.num_rows = len(self.grid)
         self.num_cols = len(self.grid[0])
 
@@ -99,6 +101,12 @@ class Grid:
         for col in range(self.num_cols):
             cols.append([self.grid[row][col] for row in range(self.num_rows)])
         return cols
+
+    def rotate(self) -> Self:
+        return type(self)(rows=[list(reversed(c)) for c in self.cols])
+
+    def flip(self) -> Self:
+        return type(self)(rows=[list(reversed(r)) for r in self.rows])
 
     def __str__(self):
         return '\n'.join([''.join([str(x) for x in row]) for row in self.grid])

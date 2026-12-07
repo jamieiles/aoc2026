@@ -6,3 +6,7 @@ build-backend = "uv_build"
 name = "aoc2026"
 version = "0.0.1"
 requires-python = ">3.12"
+dependencies = [
+    "numpy",
+    "pandas"
+]
